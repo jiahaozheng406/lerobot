@@ -25,6 +25,17 @@
 
 🤗 Comprehensive support for the open-source ecosystem to democratize physical AI.
 
+## SmolVLA inference work in this fork
+
+I use this fork to test how vision-language-action policies turn camera observations into the next sequence of robot actions. The two changes below are on separate branches and have been submitted to [Hugging Face LeRobot](https://github.com/huggingface/lerobot).
+
+- [Reject invalid Euler step counts · PR #5887](https://github.com/huggingface/lerobot/pull/5887). A negative step count could return the initial noise as an action sequence without running the denoiser. The fix rejects zero and negative counts. Eight valid SmolVLA predictions matched the baseline before and after action postprocessing.
+- [Reduce autograd overhead in real-time chunking · PR #5888](https://github.com/huggingface/lerobot/pull/5888). The denoiser follows the caller's gradient mode while the action correction keeps the gradients it needs. Across 50 ALOHA demonstrations, all 100 paired outputs matched and median paired latency fell by 18.7%. In a separate two-observation LIBERO benchmark, peak allocated GPU memory fell from 1,467.0 to 924.8 MiB. Both versions succeeded in 6 of 12 closed-loop simulation episodes.
+
+### Planned multi-GPU validation
+
+These measurements used one RTX 4050 Laptop GPU. I plan to run independent simulation episodes across multiple GPUs, repeat the comparisons across more tasks and seeds, and check that each worker uses the correct device and action history. I will report per-request median and p95 latency, peak memory per GPU, aggregate throughput and task success separately. Follow-up pull requests will focus on reproducible bottlenecks and regressions uncovered by those tests.
+
 ## Quick Start
 
 LeRobot can be installed directly from PyPI.
